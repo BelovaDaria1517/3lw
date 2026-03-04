@@ -47,7 +47,7 @@ class ImportUsersCommand extends Command
         $filename = $input->getArgument('filename');
         $filePath = $this->projectDir . '/src/Command/files/' . $filename;
 
-        // Проверяем существует ли файл
+     
         if (!file_exists($filePath)) {
             $output->writeln("<error>Файл не найден: {$filePath}</error>");
             return Command::FAILURE;
@@ -59,19 +59,19 @@ class ImportUsersCommand extends Command
         $reader->setFieldEnclosure('"');
         $reader->open($filePath);
 
-        // Подсчитываем общее количество строк для прогресс-бара
-        $totalRows = $this->countRows($filePath) - 1; // Вычитаем заголовок
+        
+        $totalRows = $this->countRows($filePath) - 1; 
         $progressBar = new ProgressBar($output, $totalRows);
         $progressBar->setFormat('verbose');
         $progressBar->start();
 
-        $successCount = 0; // Счетчик успешно импортированных
-        $errorCount = 0;   // Счетчик ошибок
-        $isHeader = true;  // Флаг для пропуска заголовка
+        $successCount = 0; 
+        $errorCount = 0;   
+        $isHeader = true;  
 
         foreach ($reader->getSheetIterator() as $sheet) {
             foreach ($sheet->getRowIterator() as $row) {
-                // Пропускаем строку с заголовками
+              
                 if ($isHeader) {
                     $isHeader = false;
                     continue;
@@ -79,7 +79,7 @@ class ImportUsersCommand extends Command
 
                 $cells = $row->toArray();
                 
-                // Проверяем, что в строке достаточно колонок
+                
                 if (count($cells) < 5) {
                     $logger->error("Неверный формат строки: " . json_encode($cells));
                     $errorCount++;
@@ -87,14 +87,14 @@ class ImportUsersCommand extends Command
                     continue;
                 }
 
-                // Извлекаем данные из ячеек
+               
                 $lastName = trim($cells[0] ?? '');    
                 $firstName = trim($cells[1] ?? '');    
                 $age = isset($cells[2]) ? (int)trim($cells[2]) : null; 
                 $email = trim($cells[3] ?? '');        
                 $status = trim($cells[4] ?? '');       
 
-                // Валидация eмаел
+               
                 $emailErrors = $this->validator->validate($email, [
                     new Email(['message' => 'Email {{ value }} не является действительным.'])
                 ]);
@@ -106,7 +106,6 @@ class ImportUsersCommand extends Command
                     continue;
                 }
 
-                // Проверяем, существует ли пользователь с таким емаел
                 $existingUser = $this->entityManager->getRepository(User::class)
                     ->findOneBy(['email' => $email]);
 
@@ -118,7 +117,7 @@ class ImportUsersCommand extends Command
                 }
 
                 try {
-                    // Создаем нового пользователя
+                    
                     $user = new User();
                     $user->setLastName($lastName);
                     $user->setFirstName($firstName);
@@ -128,7 +127,7 @@ class ImportUsersCommand extends Command
 
                     $this->entityManager->persist($user);
                     
-                    // Сохраняем в базу каждые 20 записей для оптимизации
+                   
                     if ($successCount % 20 === 0) {
                         $this->entityManager->flush();
                     }
@@ -143,13 +142,11 @@ class ImportUsersCommand extends Command
             }
         }
 
-        // Сохраняем оставшиеся записи
         $this->entityManager->flush();
         
         $reader->close();
         $progressBar->finish();
 
-        // Выводим итоговую статистику
         $output->writeln('');
         $output->writeln("<info>Импорт завершен!</info>");
         $output->writeln("<info>Успешно импортировано: {$successCount}</info>");
@@ -158,9 +155,6 @@ class ImportUsersCommand extends Command
         return Command::SUCCESS;
     }
 
-    /**
-     * Подсчитывает количество строк в файле
-     */
     private function countRows(string $filePath): int
     {
         $lineCount = 0;

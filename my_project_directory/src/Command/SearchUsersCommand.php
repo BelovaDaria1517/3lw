@@ -33,7 +33,7 @@ class SearchUsersCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        // Получаем значения фильтров из опций командной строки
+        
         $emailFilter = $input->getOption('email');
         $activeFilter = $input->getOption('active');
 
@@ -45,7 +45,7 @@ class SearchUsersCommand extends Command
                 ->setParameter('email', '%' . $emailFilter);
         }
 
-        // Применяем фильтр по статусу активности
+       
         if ($activeFilter !== null) {
             $status = $activeFilter === '1' ? 'Активен' : 'Не активен';
             $queryBuilder->andWhere('u.status = :status')
@@ -58,7 +58,7 @@ class SearchUsersCommand extends Command
             ->getQuery()
             ->getResult();
 
-        // Проверяем, найдены ли пользователи
+    
         if (empty($users)) {
             $output->writeln('<comment>Пользователи по заданным критериям не найдены.</comment>');
             return Command::SUCCESS;
@@ -68,7 +68,7 @@ class SearchUsersCommand extends Command
         $table = new Table($output);
         $table->setHeaders(['ID', 'Фамилия', 'Имя', 'Возраст', 'Email', 'Статус']);
 
-        // Заполняем таблицу
+       
         foreach ($users as $user) {
             $table->addRow([
                 $user->getId(),
@@ -83,7 +83,7 @@ class SearchUsersCommand extends Command
 
         $table->render();
 
-        // Выводим общее количество найденных пользователей
+     
         $output->writeln(sprintf('<info>Всего найдено пользователей: %d</info>', count($users)));
 
         return Command::SUCCESS;
